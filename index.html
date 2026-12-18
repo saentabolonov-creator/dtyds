@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Скебоб: макет сайта аптеки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one narrow reading column, a wide hero with a phone mock, a catalog of tiles that open a full list, and channel tabs. */
+  :root {
+    --bg: #f7fbfa;
+    --surface: #ffffff;
+    --ink: #1f3a3d;
+    --muted: #5c7072;
+    --line: #ede5d8;
+    --accent: #1d8f82;
+    --accent-ink: #ffffff;
+    --sun: #ffc857;
+    --coral: #f2734f;
+    --band: #eaf6f2;
+    --band-warm: #fff2e4;
+    --band-sky: #edf3fc;
+    --display: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+    --text: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13191b; --surface: #1c2729; --ink: #eef3f0; --muted: #a9b6b4;
+      --line: #2c3b3e; --accent: #5cc4b6; --accent-ink: #0f1719; --sun: #f0c050; --coral: #ff9473;
+      --band: #172527; --band-warm: #251f1a; --band-sky: #18202b;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13191b; --surface: #1c2729; --ink: #eef3f0; --muted: #a9b6b4;
+    --line: #2c3b3e; --accent: #5cc4b6; --accent-ink: #0f1719; --sun: #f0c050; --coral: #ff9473;
+    --band: #172527; --band-warm: #251f1a; --band-sky: #18202b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 var(--text);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(34px, 6vw, 60px); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 12px; }
+  h3 { font-size: 20px; margin-bottom: 6px; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 60ch; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  section { padding-block: 64px; }
+  .btn {
+    display: inline-block; padding: 12px 20px; border-radius: 999px; font: inherit; font-weight: 600;
+    text-decoration: none; border: 1.5px solid var(--accent); cursor: pointer; background: transparent; color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn:focus-visible, input:focus-visible, summary:focus-visible, .tab:focus-visible, .cat:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+  /* Top bar */
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+  .logo { font-family: var(--display); font-weight: 700; font-size: 24px; color: var(--ink); }
+  nav.links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; }
+  nav.links a { color: var(--muted); text-decoration: none; }
+  nav.links a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; padding-block: 36px 56px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .search { margin-top: 24px; display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; max-width: 520px; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); padding: 10px 12px; }
+  .search input::placeholder { color: var(--muted); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .phone { justify-self: center; width: min(300px, 100%); background: var(--surface); border: 10px solid #1d2b2f; border-radius: 36px; padding: 18px 14px 22px; box-shadow: 0 18px 40px rgba(0,0,0,.12); }
+  .phone .tag { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 10px; }
+  .order { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .order .row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .order .row:last-child { border-bottom: 0; }
+  .pill { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .pill.rx { background: color-mix(in srgb, var(--sun) 30%, transparent); color: var(--ink); }
+  .order .total { display: flex; justify-content: space-between; font-weight: 600; margin-top: 10px; }
+  .order .btn { width: 100%; text-align: center; margin-top: 12px; }
+  .order .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 8px; padding: 0; }
+  .drugs li.pick { cursor: pointer; }
+  .drugs li.pick:hover, .drugs li.pick:focus-visible { border-color: var(--accent); outline: none; }
+  .drugs .price { font-style: normal; float: right; color: var(--accent); font-weight: 600; }
+  .order .row span:first-child { min-width: 0; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+  .step-n { font-family: var(--display); font-size: 28px; color: var(--accent); }
+
+  /* Catalog */
+  /* the catalog sits on its own tinted band so it stands out from the rest of the page */
+  #categories { background: var(--band); border-radius: 28px; padding: 48px clamp(16px, 4vw, 40px); margin-block: 24px; border: 1px solid var(--line); }
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 26px; }
+  .cat {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-width: 0; text-align: left;
+    font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3;
+    background: var(--surface); border: 1.5px solid var(--line); border-top: 4px solid var(--c); border-radius: 16px;
+    padding: 16px 16px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(20, 40, 40, 0.05);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .cat:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(20, 40, 40, 0.10); border-color: var(--c); border-top-color: var(--c); }
+  .cat[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
+  .cat .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 12px; background: var(--cb); color: var(--c); flex: none; }
+  .cat .ic svg { width: 26px; height: 26px; }
+  .cat small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+  .cat .count { display: inline-block; color: var(--c); background: var(--cb); font-size: 12px; font-weight: 600; margin-top: 10px; padding: 3px 10px; border-radius: 999px; }
+  .cat.hidden { display: none; }
+  .empty-note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  .list-panel { margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .list-head p { color: var(--muted); font-size: 14px; margin: 0; }
+  .drugs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .drugs li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .drugs b { display: block; font-weight: 600; }
+  .drugs i { display: block; color: var(--muted); font-size: 13px; }
+  .drugs span { display: block; font-size: 14px; margin-top: 4px; }
+  .rx-tag { display: inline-block; font-size: 12px; color: var(--ink); background: color-mix(in srgb, var(--sun) 30%, transparent); padding: 1px 7px; border-radius: 999px; margin-left: 6px; }
+  .close { margin-top: 14px; }
+
+  /* Channels: tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 14px; }
+  .tab { font: inherit; font-size: 15px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 16px 0 0; font-size: 15px; }
+  .panel dt { color: var(--muted); }
+  .panel dd { margin: 0; }
+  .ph { background: color-mix(in srgb, var(--sun) 22%, transparent); padding: 1px 6px; border-radius: 6px; }
+
+  /* Trust */
+  .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* FAQ */
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+    .steps, .trust { grid-template-columns: 1fr; }
+    .panel dl { grid-template-columns: 1fr; gap: 4px; }
+    .panel dd { margin-bottom: 10px; }
+    .drugs { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  /* Promo clip */
+  .how-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: center; margin-top: 22px; }
+  .steps.steps-col { grid-template-columns: 1fr; gap: 12px; }
+  .promo-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; background: #e9f1ee; border: 1px solid var(--line); }
+  @media (max-width: 820px) { .how-grid { grid-template-columns: 1fr; } }
+
+  [hidden] { display: none !important; }
+  /* language switch */
+  .lang { display: inline-flex; background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .lang button { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; min-width: 44px; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .lang button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .pill { white-space: nowrap; }
+  /* ===== Friendly look for the whole site: every section is a rounded tinted band, like the catalog ===== */
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
+  body { font-size: 16.5px; }
+  .eyebrow { display: inline-block; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); padding: 5px 12px; border-radius: 999px; letter-spacing: .06em; }
+  section:not(.hero) { background: var(--band); border-radius: 28px; padding: 48px clamp(16px, 4vw, 40px); margin-block: 24px; border: 1px solid var(--line); }
+  #how, #channels { background: var(--band-sky); }
+  #faq { background: var(--band); }
+  #how .eyebrow, #channels .eyebrow { background: color-mix(in srgb, #3b7dd8 14%, transparent); color: #3b7dd8; }
+  .hero { background: var(--band); border-radius: 28px; padding: 44px clamp(16px, 4vw, 44px); margin-top: 8px; border: 1px solid var(--line); }
+  .btn { border-radius: 999px; padding: 13px 22px; box-shadow: 0 2px 0 rgba(0,0,0,.04); transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(29,143,130,.18); }
+  .btn:not(.primary) { background: var(--surface); }
+  .search { border-radius: 999px; padding: 6px 6px 6px 14px; border-width: 1.5px; box-shadow: 0 6px 18px rgba(31,58,61,.06); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .logo .mark { width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .logo .mark svg { width: 20px; height: 20px; }
+  nav.links a { padding: 6px 12px; border-radius: 999px; }
+  nav.links a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .phone { border-color: var(--ink); border-radius: 40px; }
+
+  /* cards everywhere share the catalog tile look */
+  .card { --c: var(--accent); border: 1.5px solid var(--line); border-top: 4px solid var(--c); border-radius: 18px; padding: 20px 20px 18px; box-shadow: 0 2px 6px rgba(20,40,40,.05); transition: transform .15s ease, box-shadow .15s ease; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(20,40,40,.10); }
+  .card .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 12px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+  .card .ic svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 19px; }
+  .card p { margin-bottom: 0; color: var(--muted); }
+  .card p b { color: var(--ink); }
+  .c-coral { --c: var(--coral) !important; }
+  .c-sun { --c: #d99a14 !important; }
+  .c-sky { --c: #3b7dd8 !important; }
+  .c-violet { --c: #7a5ad0 !important; }
+  .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .step-head .ic { margin-bottom: 0; }
+  .step-n { font-family: var(--display); font-size: 13px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); padding: 3px 10px; border-radius: 999px; }
+  .steps.steps-col .card { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: start; }
+  .steps.steps-col .card .ic { grid-row: span 3; margin-bottom: 0; }
+  .steps.steps-col .card .step-n { justify-self: start; margin-bottom: 4px; }
+  .promo-video { border-radius: 22px; box-shadow: 0 16px 36px rgba(31,58,61,.14); border: 0; }
+
+  /* channel tabs and panel */
+  .tab { border-width: 1.5px; font-weight: 600; }
+  .tab[aria-selected="true"] { background: #3b7dd8; border-color: #3b7dd8; color: #fff; }
+  .panel { border: 1.5px solid var(--line); border-top: 4px solid #3b7dd8; border-radius: 18px; box-shadow: 0 2px 6px rgba(20,40,40,.05); }
+
+  /* FAQ as soft cards */
+  details { border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 6px rgba(20,40,40,.04); }
+  details[open] { border-color: var(--accent); }
+  summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-weight: 800; }
+  details[open] summary::after { content: '−'; }
+
+  footer { border-top: 0; background: var(--ink); color: color-mix(in srgb, var(--bg) 80%, transparent); border-radius: 28px 28px 0 0; margin-top: 24px; padding: 32px clamp(16px, 4vw, 40px) 44px; max-width: 1080px; margin-inline: auto; }
+  footer p { margin-bottom: 6px; }
+  footer p:first-child { font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--bg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/></svg></span><span data-i18n="logo">Скебоб</span></div>
+    <nav class="links" aria-label="Основное">
+      <a href="#categories" data-i18n="t0">Каталог</a>
+      <a href="#how" data-i18n="t1">Как заказать</a>
+      <a href="#channels" data-i18n="t2">Для клиентов</a>
+      <a href="#trust" data-i18n="t3">О нас</a>
+      <a href="#faq" data-i18n="t4">Вопросы</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Язык сайта / Saytın dili">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="az" aria-pressed="false">AZ</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="h-hero">
+    <div>
+      <div class="eyebrow" data-i18n="t5">Онлайн-аптека</div>
+      <h1 id="h-hero" data-i18n="t6">Лекарства с доставкой, и каждый рецепт проверяет фармацевт</h1>
+      <p class="lead" style="margin-top:18px" data-i18n="t7">Выберите препараты, загрузите рецепт, если он нужен, и получите заказ домой или в пункт выдачи. Без очередей и с понятными ценами.</p>
+      <div class="actions">
+        <a class="btn primary" href="#categories" data-i18n="t8">Выбрать лекарства</a>
+        <a class="btn" href="#how" data-i18n="t9">Как это работает</a>
+      </div>
+      <label class="search" for="q">
+        <input id="q" type="search" placeholder="Найдите раздел, например «давление»" autocomplete="off">
+      </label>
+      <div class="hint" data-i18n="t10">Например: «давление», «аллергия», «витамин D».</div>
+    </div>
+
+    <div class="phone" aria-label="Пример экрана заказа">
+      <div class="tag" data-i18n="t11">Пример экрана, данные условные</div>
+      <div class="order">
+        <div id="order-items"></div>
+        <div class="row" id="order-rx" hidden><span data-i18n="t12">В заказе есть рецептурный препарат</span><span class="pill rx" data-i18n="t13">нужен рецепт</span></div>
+        <div class="total"><span data-i18n="t14">Итого</span><span id="order-total">0 AZN</span></div>
+        <button class="link" type="button" id="order-clear" data-i18n="t15">Очистить заказ</button>
+        <button class="btn primary" type="button" data-i18n="t16">Оформить заказ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <div class="eyebrow" data-i18n="t1">Как заказать</div>
+    <h2 id="h-how" data-i18n="t17">Три шага от выбора до доставки</h2>
+    <div class="how-grid">
+    <div class="steps steps-col">
+      <div class="card">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
+        <div class="step-n" data-i18n="t18">Шаг 1</div>
+        <h3 data-i18n="t21">Выбираете лекарства</h3>
+        <p data-i18n="t22">Ищете по названию или по разделу. У каждого препарата есть описание и краткая инструкция.</p>
+      </div>
+      <div class="card c-coral">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div class="step-n" data-i18n="t19">Шаг 2</div>
+        <h3 data-i18n="t23">Фармацевт проверяет заказ</h3>
+        <p data-i18n="t24">Рецептурные препараты отпускаем только по рецепту. Фармацевт подтверждает наличие и дозировку до сборки.</p>
+      </div>
+      <div class="card c-sky">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
+        <div class="step-n" data-i18n="t20">Шаг 3</div>
+        <h3 data-i18n="t25">Получаете заказ</h3>
+        <p data-i18n="t26">Курьер или самовывоз из пункта выдачи. Срок и стоимость доставки видны до оплаты.</p>
+      </div>
+    </div>
+    <div class="how-video">
+      <video class="promo-video" id="promo" src="skebob-ad.mp4" poster="skebob-ad-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Рекламный ролик: коробка с аптечным крестом, заказ на телефоне, доставка к дому и название аптеки Скебоб"></video>
+    </div>
+    </div>
+  </section>
+
+  <section id="categories" aria-labelledby="h-cat">
+    <div class="eyebrow" data-i18n="t0">Каталог</div>
+    <h2 id="h-cat" data-i18n="t27">Разделы аптеки</h2>
+    <p class="lead" data-i18n="t28">Нажмите на раздел, чтобы увидеть все препараты, которые есть в аптеке по этой группе. Разделы совпадают с полками в 3D-аптеке.</p>
+    <div class="cats" id="cats"></div>
+    <p class="empty-note" id="empty" hidden data-i18n="t29">Ничего не нашли. Попробуйте другое слово или откройте весь каталог.</p>
+
+    <div class="list-panel" id="list-panel" hidden aria-live="polite">
+      <div class="list-head">
+        <h3 id="list-title"></h3>
+        <p id="list-count"></p>
+      </div>
+      <ul class="drugs" id="drugs"></ul>
+      <button class="btn close" type="button" id="list-close" data-i18n="t30">Свернуть раздел</button>
+    </div>
+  </section>
+
+  <section id="channels" aria-labelledby="h-ch">
+    <div class="eyebrow" data-i18n="t31">Привлечение клиентов</div>
+    <h2 id="h-ch" data-i18n="t32">Как привести первых клиентов</h2>
+    <p class="lead" data-i18n="t33">Выберите канал, чтобы увидеть, как он работает. Цифры ниже — это план на первые три месяца, а не измеренные результаты. Их можно поменять.</p>
+
+    <div class="tabs" role="tablist" aria-label="Каналы">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-ch" id="t-search" data-i="0" data-i18n="t34">Поиск</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-ch" id="t-maps" data-i="1" data-i18n="t35">Карты</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-ch" id="t-social" data-i="2" data-i18n="t36">Соцсети</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-ch" id="t-ref" data-i="3" data-i18n="t37">Друзья</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-ch" id="t-off" data-i="4" data-i18n="t38">Офлайн</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-ch" aria-labelledby="t-search">
+      <h3 id="ch-title">Поиск в интернете</h3>
+      <p id="ch-text">Страницы препаратов с названием и описанием отвечают на вопросы людей, которые ищут лекарство. Так приходят люди с конкретной задачей.</p>
+      <dl id="ch-dl">
+        <dt>Что делаем</dt><dd>Страница на каждый препарат: название, латиница, описание, способ отпуска.</dd>
+        <dt>Цель</dt><dd><span class="ph">300 переходов в месяц</span></dd>
+        <dt>Стоимость</dt><dd><span class="ph">400 AZN на тексты страниц</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="trust" aria-labelledby="h-tr">
+    <div class="eyebrow" data-i18n="t3">О нас</div>
+    <h2 id="h-tr" data-i18n="t39">Почему можно доверять заказу</h2>
+    <div class="trust" style="margin-top:22px">
+      <div class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="M10.5 15.5L10 19l2-1 2 1-.5-3.5"/></svg></span><h3 data-i18n="t40">Лицензия</h3><p data-i18n="t41">Номер лицензии на фармацевтическую деятельность: <b>676767</b>.</p></div>
+      <div class="card c-coral"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><h3 data-i18n="t42">Фармацевт на связи</h3><p data-i18n="t43">Режим работы консультации: <b>24/7</b>. Ответ на вопрос о препарате, не диагноз.</p></div>
+      <div class="card c-sun"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><h3 data-i18n="t44">Отзывы клиентов</h3><p data-i18n="t45">Пока здесь нет отзывов. Их появится достаточно, когда клиенты оставят их сами, а не до этого.</p></div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="h-faq">
+    <div class="eyebrow" data-i18n="t4">Вопросы</div>
+    <h2 id="h-faq" data-i18n="t46">Частые вопросы</h2>
+    <details><summary data-i18n="t47">Нужен ли рецепт?</summary><p data-i18n="t48">Для рецептурных препаратов да. Загрузите фото или скан рецепта при оформлении. Фармацевт его проверит перед сборкой.</p></details>
+    <details><summary data-i18n="t49">Как быстро привезут?</summary><p data-i18n="t50">Срок доставки: <b>67 секунд</b>. Точное время видно до оплаты.</p></details>
+    <details><summary data-i18n="t51">Можно ли вернуть лекарство?</summary><p data-i18n="t52">Препараты, которые не вскрывали и не нарушили упаковку, можно вернуть по закону о розничной торговле.</p></details>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p data-i18n="t53">Скебоб, онлайн-аптека</p>
+    <p data-i18n="t54">Адрес: 12mkr, Sumqayıt</p>
+    <p data-i18n="phone">Телефон: +67676767</p>
+    <p>E-mail: verityskebob@gmail.com</p>
+    <p data-i18n="t55">Информация носит справочный характер и не заменяет консультацию врача.</p>
+  </div>
+</footer>
+
+<script>
+
+  // ---------- Language: Russian by default, Azerbaijani on request ----------
+  let LANG = 'ru';
+  const onLang = [];
+  const STATIC_AZ = {"phone": "Telefon: +67676767", "t0": "Kataloq", "t1": "Necə sifariş etmək", "t2": "Müştərilər üçün", "t3": "Haqqımızda", "t4": "Suallar", "t5": "Onlayn aptek", "t6": "Dərmanlar çatdırılma ilə, hər resepti isə əczaçı yoxlayır", "t7": "Dərmanları seçin, lazım olsa resepti yükləyin və sifarişi evə və ya təhvil məntəqəsinə alın. Növbəsiz və aydın qiymətlərlə.", "t8": "Dərman seçin", "t9": "Necə işləyir", "t10": "Məsələn: «təzyiq», «allergiya», «D vitamini».", "t11": "Ekran nümunəsi, məlumatlar şərtidir", "t12": "Sifarişdə resept dərmanı var", "t13": "resept lazımdır", "t14": "Cəmi", "t15": "Sifarişi təmizlə", "t16": "Sifarişi rəsmiləşdir", "t17": "Seçimdən çatdırılmaya qədər üç addım", "t18": "Addım 1", "t19": "Addım 2", "t20": "Addım 3", "t21": "Dərmanları seçirsiniz", "t22": "Adına və ya bölməyə görə axtarırsınız. Hər preparatın təsviri və qısa təlimatı var.", "t23": "Əczaçı sifarişi yoxlayır", "t24": "Resept dərmanlarını yalnız reseptlə veririk. Əczaçı sifariş yığılmazdan əvvəl mövcudluğu və dozanı təsdiqləyir.", "t25": "Sifarişi alırsınız", "t26": "Kuryerlə və ya təhvil məntəqəsindən özünüz götürürsünüz. Çatdırılmanın müddəti və qiyməti ödənişdən əvvəl görünür.", "t27": "Aptek bölmələri", "t28": "Bu qrup üzrə aptekdə olan bütün preparatları görmək üçün bölməyə klikləyin. Bölmələr 3D aptekdəki rəflərə uyğundur.", "t29": "Heç nə tapılmadı. Başqa söz yazın və ya bütün kataloqa baxın.", "t30": "Bölməni bağla", "t31": "Müştəri cəlbi", "t32": "İlk müştəriləri necə cəlb etmək", "t33": "Necə işlədiyini görmək üçün kanal seçin. Aşağıdakı rəqəmlər ilk üç ay üçün plandır, ölçülmüş nəticələr deyil. Onları dəyişmək olar.", "t34": "Axtarış", "t35": "Xəritələr", "t36": "Sosial şəbəkələr", "t37": "Dostlar", "t38": "Oflayn", "t39": "Sifarişə niyə etibar etmək olar", "t40": "Lisenziya", "t41": "Əczaçılıq fəaliyyəti üzrə lisenziya nömrəsi: <b>676767</b>.", "t42": "Əczaçı əlaqədədir", "t43": "Məsləhət xidmətinin iş rejimi: <b>24/7</b>. Preparat haqqında suala cavab verilir, diaqnoz qoyulmur.", "t44": "Müştəri rəyləri", "t45": "Hələ burada rəy yoxdur. Müştərilər onları özləri yazdıqca rəylər çoxalacaq, ondan əvvəl yox.", "t46": "Tez-tez verilən suallar", "t47": "Resept lazımdırmı?", "t48": "Resept dərmanları üçün bəli. Sifarişi rəsmiləşdirərkən reseptin fotosunu və ya skanını yükləyin. Əczaçı onu sifariş yığılmazdan əvvəl yoxlayacaq.", "t49": "Nə qədər tez çatdırırlar?", "t50": "Çatdırılma müddəti: <b>67 saniyə</b>. Dəqiq vaxt ödənişdən əvvəl görünür.", "t51": "Dərmanı qaytarmaq olarmı?", "t52": "Açılmamış və qablaşdırması pozulmamış preparatları pərakəndə ticarət haqqında qanuna əsasən qaytarmaq olar.", "t53": "Skebob, onlayn aptek", "t54": "Ünvan: 12mkr, Sumqayıt", "t55": "Məlumat arayış xarakteri daşıyır və həkim məsləhətini əvəz etmir.", "logo": "Skebob"};
+  const SEC_AZ = [["Ağrıkəsicilər", "Baş ağrısı, hərarət"], ["Ürək və damarlar", "Təzyiq, ürək dərmanları"], ["Qastroenterologiya", "Mədə, bağırsaq"], ["Sakitləşdirici və yuxu", "Sakitlik, yuxu"], ["Göz və qulaq", "Damcılar, məlhəmlər"], ["Dəri", "Kremlər, məlhəmlər"], ["Tənəffüs və allergiya", "İnhalyatorlar, antihistaminlər"], ["Vitaminlər və qida əlavələri", "Orqanizmə dəstək"], ["Gigiyena", "Antiseptiklər, qulluq"], ["Uşaqlar üçün", "Uşaqlar üçün vasitələr"], ["Virus əleyhinə", "Viruslara qarşı"], ["Antibiotiklər (reseptlə)", "Yalnız reseptlə"], ["Diabet əleyhinə dərmanlar", "Reseptlə və reseptsiz"], ["Soyuducu 2–8 °C", "İnsulinlər və inyeksiya dərmanları"], ["Resept dərmanları", "Ciddi şəkildə reseptlə, kilid altında"]];
+  const DESC_AZ = {
+"Жаропонижающее и обезболивающее средство при головной боли и простуде.": "Baş ağrısı və soyuqdəymə zamanı qızdırmasalıcı və ağrıkəsici vasitə.",
+"Снимает боль и воспаление, понижает температуру.": "Ağrını və iltihabı aradan qaldırır, hərarəti salır.",
+"Препарат на основе ибупрофена при головной боли, зубной боли и болях в мышцах.": "Baş, diş və əzələ ağrıları zamanı ibuprofen əsaslı preparat.",
+"Сильное обезболивающее; применяется короткими курсами по назначению врача.": "Güclü ağrıkəsici; həkim təyinatı ilə qısa kurslarla qəbul edilir.",
+"Кеторолак при острой боли; не для длительного приёма.": "Kəskin ağrı zamanı ketorolak; uzunmüddətli qəbul üçün deyil.",
+"Нимесулид: обезболивание и жаропонижение; назначается врачом с учётом ограничений.": "Nimesulid: ağrıkəsici və qızdırmasalıcı; məhdudiyyətlər nəzərə alınmaqla həkim tərəfindən təyin edilir.",
+"Противовоспалительное средство при боли в суставах и спине.": "Oynaq və bel ağrıları zamanı iltihab əleyhinə vasitə.",
+"Нимесулид при боли и воспалении; короткими курсами.": "Ağrı və iltihab zamanı nimesulid; qısa kurslarla.",
+"Метамизол: обезболивающее и жаропонижающее; в ряде стран отпускается по рецепту.": "Metamizol: ağrıkəsici və qızdırmasalıcı; bəzi ölkələrdə reseptlə verilir.",
+"Комбинированное обезболивающее и спазмолитик; по назначению врача.": "Kombinə edilmiş ağrıkəsici və spazmolitik; həkim təyinatı ilə.",
+"Бета-блокатор: снижает давление и пульс; по назначению врача.": "Beta-bloker: təzyiqi və nəbzi aşağı salır; həkim təyinatı ilə.",
+"Бисопролол при сердечной недостаточности и аритмии.": "Ürək çatışmazlığı və aritmiya zamanı bisoprolol.",
+"Облегчает боль за грудиной; кладётся под язык.": "Döş sümüyü arxasındakı ağrını yüngülləşdirir; dilaltı qəbul edilir.",
+"Успокаивающее средство, поддерживает работу сердца.": "Sakitləşdirici vasitə, ürəyin işini dəstəkləyir.",
+"Ингибитор АПФ: снижает давление.": "AÇF inhibitoru: təzyiqi aşağı salır.",
+"Ингибитор АПФ при гипертонии и сердечной недостаточности.": "Hipertoniya və ürək çatışmazlığı zamanı AÇF inhibitoru.",
+"Блокатор кальциевых каналов: снижает давление.": "Kalsium kanalları blokatoru: təzyiqi aşağı salır.",
+"Расширяет сосуды сердца и снимает приступ стенокардии.": "Ürək damarlarını genişləndirir və stenokardiya tutmasını aradan qaldırır.",
+"Низкая доза аспирина для защиты сосудов; по назначению врача.": "Damarların qorunması üçün aşağı dozalı aspirin; həkim təyinatı ilə.",
+"Аспирин с магнием для профилактики тромбов.": "Tromb profilaktikası üçün maqneziumlu aspirin.",
+"Уменьшает выработку желудочной кислоты; при изжоге и язве.": "Mədə turşusunun ifrazını azaldır; mədə yanması və xora zamanı.",
+"Защищает желудок от кислоты; ингибитор протонной помпы.": "Mədəni turşudan qoruyur; proton pompası inhibitoru.",
+"Защищает слизистую желудка при язве и гастрите.": "Xora və qastrit zamanı mədənin selikli qişasını qoruyur.",
+"Ферменты: помогают при нарушении пищеварения.": "Fermentlər: həzm pozğunluğu zamanı kömək edir.",
+"Ферменты поджелудочной железы; по назначению врача.": "Mədəaltı vəzi fermentləri; həkim təyinatı ilə.",
+"Спазмолитик: снимает спазмы желудка и кишечника.": "Spazmolitik: mədə və bağırsaq spazmlarını aradan qaldırır.",
+"Адсорбент при диарее и изжоге.": "İshal və mədə yanması zamanı adsorbent.",
+"Улучшает моторику желудка; при тошноте и отрыжке.": "Mədə motorikasını yaxşılaşdırır; ürəkbulanma və gəyirmə zamanı.",
+"Уменьшает вздутие и газообразование.": "Köpü və qaz əmələgəlməni azaldır.",
+"При изжоге: создаёт защитный слой в желудке.": "Mədə yanması zamanı: mədədə qoruyucu təbəqə yaradır.",
+"Растительный седативный препарат при нервном напряжении.": "Əsəb gərginliyi zamanı bitki mənşəli sakitləşdirici preparat.",
+"Растительное успокаивающее средство.": "Bitki mənşəli sakitləşdirici vasitə.",
+"Снижает тревогу без выраженной сонливости.": "Nəzərəçarpan yuxululuq yaratmadan həyəcanı azaldır.",
+"Растительное успокоительное средство.": "Bitki mənşəli sakitləşdirici vasitə.",
+"Растительное средство для успокоения.": "Sakitləşmək üçün bitki mənşəli vasitə.",
+"Помогает при нарушении сна и смене часовых поясов.": "Yuxu pozğunluğu və saat qurşağı dəyişikliyi zamanı kömək edir.",
+"Снотворное короткого действия; в ряде стран по рецепту.": "Qısa təsirli yuxu dərmanı; bəzi ölkələrdə reseptlə.",
+"Снотворное по назначению врача; возможно привыкание.": "Həkim təyinatı ilə yuxu dərmanı; asılılıq yarana bilər.",
+"Транквилизатор; только по назначению врача.": "Trankvilizator; yalnız həkim təyinatı ilə.",
+"Антибиотик в глазных каплях при бактериальных инфекциях глаз.": "Gözün bakterial infeksiyaları zamanı antibiotikli göz damcıları.",
+"Антибактериальные глазные капли при конъюнктивите.": "Konyunktivit zamanı antibakterial göz damcıları.",
+"Глазные капли с интерфероном при вирусных поражениях глаз.": "Gözün virus mənşəli zədələnmələri zamanı interferonlu göz damcıları.",
+"Снимает покраснение глаз.": "Gözlərin qızartısını aradan qaldırır.",
+"Увлажняющие капли при сухости глаз.": "Göz quruluğu zamanı nəmləndirici damcılar.",
+"Снижает внутриглазное давление при глаукоме; по рецепту.": "Qlaukoma zamanı göz daxili təzyiqi aşağı salır; reseptlə.",
+"Антисептические глазные капли.": "Antiseptik göz damcıları.",
+"Антибиотик с кортикостероидом при воспалении глаз; по рецепту.": "Göz iltihabı zamanı kortikosteroidli antibiotik; reseptlə.",
+"Ушные капли, снимают боль в ухе.": "Qulaq damcıları, qulaq ağrısını aradan qaldırır.",
+"Ушные капли с антибактериальным и противовоспалительным действием.": "Antibakterial və iltihab əleyhinə təsirli qulaq damcıları.",
+"Восстанавливает кожу при сухости и раздражении.": "Quruluq və qıcıqlanma zamanı dərini bərpa edir.",
+"Заживляет мелкие повреждения кожи.": "Dərinin kiçik zədələrini sağaldır.",
+"Мазь с антибиотиком для ран и гнойничков.": "Yaralar və irinciklər üçün antibiotikli məlhəm.",
+"Гормональный крем при воспалении кожи; по назначению врача.": "Dəri iltihabı zamanı hormonal krem; həkim təyinatı ilə.",
+"Комбинированный крем против грибка и воспаления.": "Göbələk və iltihab əleyhinə kombinə edilmiş krem.",
+"Противогрибковое средство для кожи.": "Dəri üçün göbələk əleyhinə vasitə.",
+"Противогрибковое средство при микозах кожи и ногтей.": "Dəri və dırnaq mikozları zamanı göbələk əleyhinə vasitə.",
+"Мазь при герпесе на коже и губах.": "Dəridə və dodaqda herpes zamanı məlhəm.",
+"Азелаиновая кислота для лечения акне.": "Akne müalicəsi üçün azelain turşusu.",
+"Гормональный противовоспалительный крем; по назначению врача.": "Hormonal iltihab əleyhinə krem; həkim təyinatı ilə.",
+"Бронхолитик: быстро расширяет бронхи при приступе.": "Bronxolitik: tutma zamanı bronxları tez genişləndirir.",
+"Сальбутамол в ингаляторе при бронхоспазме.": "Bronxospazm zamanı inhalyatorda salbutamol.",
+"Бронхорасширяющее средство для ингаляций.": "İnhalyasiya üçün bronxgenişləndirici vasitə.",
+"Ингаляционный кортикостероид для контроля астмы.": "Astmaya nəzarət üçün inhalyasiya kortikosteroidi.",
+"Антигистаминное средство, обычно без сильной сонливости.": "Antihistamin vasitə, adətən güclü yuxululuq yaratmır.",
+"Цетиризин при аллергии; может вызывать сонливость.": "Allergiya zamanı setirizin; yuxululuq yarada bilər.",
+"Цетиризин при аллергическом рините и крапивнице.": "Allergik rinit və övrə zamanı setirizin.",
+"Антигистаминное средство при аллергии.": "Allergiya zamanı antihistamin vasitə.",
+"При астме и аллергическом рините; по рецепту.": "Astma və allergik rinit zamanı; reseptlə.",
+"Назальный спрей с кортикостероидом при аллергическом насморке.": "Allergik zökəm zamanı kortikosteroidli burun spreyi.",
+"Поддерживает кости, зубы и иммунитет.": "Sümükləri, dişləri və immuniteti dəstəkləyir.",
+"Антиоксидант, поддерживает иммунитет.": "Antioksidant, immuniteti dəstəkləyir.",
+"Магний с витамином B6; при усталости и судорогах.": "B6 vitaminli maqnezium; yorğunluq və qıcolmalar zamanı.",
+"Поливитамины для общего восполнения.": "Ümumi bərpa üçün polivitaminlər.",
+"Мультивитамины для взрослых.": "Böyüklər üçün multivitaminlər.",
+"Полезные жиры для сердца и сосудов.": "Ürək və damarlar üçün faydalı yağlar.",
+"Важен для нервной системы и кроветворения.": "Sinir sistemi və qanyaradılma üçün vacibdir.",
+"Важна при планировании беременности.": "Hamiləlik planlaşdırılarkən vacibdir.",
+"Витамин C и рутин; укрепляет стенки сосудов.": "C vitamini və rutin; damar divarlarını möhkəmləndirir.",
+"Поливитаминный комплекс.": "Polivitamin kompleksi.",
+"Антисептик для кожи и полости рта.": "Dəri və ağız boşluğu üçün antiseptik.",
+"Широкий антисептик для ран и слизистых.": "Yaralar və selikli qişalar üçün geniş təsirli antiseptik.",
+"Антисептик для мелких ран; не для длительного применения.": "Kiçik yaralar üçün antiseptik; uzunmüddətli istifadə üçün deyil.",
+"Антисептик на основе йода для обработки кожи.": "Dərinin işlənməsi üçün yod əsaslı antiseptik.",
+"Солевой спрей для промывания носа.": "Burnu yumaq üçün duzlu sprey.",
+"Солевой спрей для увлажнения носа.": "Burnu nəmləndirmək üçün duzlu sprey.",
+"Ополаскиватель для полости рта.": "Ağız boşluğu üçün çalxalayıcı.",
+"Средство для ухода за дёснами.": "Diş ətinə qulluq vasitəsi.",
+"При боли в горле и воспалении полости рта.": "Boğaz ağrısı və ağız boşluğunun iltihabı zamanı.",
+"Антисептик для горла и полости рта.": "Boğaz və ağız boşluğu üçün antiseptik.",
+"Парацетамол в форме суспензии для детей; дозировка по весу.": "Uşaqlar üçün suspenziya şəklində parasetamol; doza çəkiyə görə.",
+"Ибупрофен для детей; дозировка по возрасту.": "Uşaqlar üçün ibuprofen; doza yaşa görə.",
+"Снижает вздутие и коликовые боли у младенцев.": "Körpələrdə köpü və sancı ağrılarını azaldır.",
+"Средство от коликов и вздутия у малышей.": "Körpələrdə sancı və köpə qarşı vasitə.",
+"Витамин D3 в капельной форме для детей.": "Uşaqlar üçün damcı şəklində D3 vitamini.",
+"Восстанавливает водно-солевой баланс при обезвоживании.": "Susuzlaşma zamanı su-duz balansını bərpa edir.",
+"Адсорбент при диарее у детей.": "Uşaqlarda ishal zamanı adsorbent.",
+"Мягкий спрей для носа у детей.": "Uşaqlar üçün yumşaq burun spreyi.",
+"Пробиотик для восстановления кишечной микрофлоры.": "Bağırsaq mikroflorasını bərpa etmək üçün probiotik.",
+"Антигистаминное в каплях при аллергии у детей.": "Uşaqlarda allergiya zamanı damcı şəklində antihistamin.",
+"Против вирусов герпеса.": "Herpes viruslarına qarşı.",
+"Против герпеса; курсами по назначению врача.": "Herpesə qarşı; həkim təyinatı ilə kurslarla.",
+"Против гриппа; по рецепту.": "Qripə qarşı; reseptlə.",
+"Ингаляционный препарат против гриппа; по рецепту.": "Qripə qarşı inhalyasiya preparatı; reseptlə.",
+"Против вируса гриппа А; по назначению врача.": "A qripi virusuna qarşı; həkim təyinatı ilə.",
+"Применяется при гриппе и ОРВИ.": "Qrip və KRVİ zamanı istifadə olunur.",
+"Иммуномодулятор с противовирусным действием.": "Virus əleyhinə təsirli immunomodulyator.",
+"Гидроксихлорохин: применяется при малярии и аутоиммунных болезнях; по рецепту.": "Hidroksixlorokin: malyariya və autoimmun xəstəliklər zamanı istifadə olunur; reseptlə.",
+"Против хронического гепатита B; по рецепту.": "Xroniki B hepatitinə qarşı; reseptlə.",
+"Против гепатита C; по рецепту.": "C hepatitinə qarşı; reseptlə.",
+"Пенициллиновый антибиотик широкого действия; по рецепту.": "Geniş təsirli penisillin antibiotiki; reseptlə.",
+"Амоксициллин с клавулановой кислотой; по рецепту.": "Klavulan turşusu ilə amoksisillin; reseptlə.",
+"Макролид с коротким курсом; по рецепту.": "Qısa kurslu makrolid; reseptlə.",
+"Азитромицин; по рецепту.": "Azitromisin; reseptlə.",
+"Цефалоспорин для инъекций; по назначению врача.": "İnyeksiya üçün sefalosporin; həkim təyinatı ilə.",
+"Цефалоспорин для приёма внутрь; по рецепту.": "Daxilə qəbul üçün sefalosporin; reseptlə.",
+"Фторхинолон; по рецепту, есть ограничения.": "Ftorxinolon; reseptlə, məhdudiyyətləri var.",
+"Фторхинолон широкого действия; по рецепту.": "Geniş təsirli ftorxinolon; reseptlə.",
+"Тетрациклиновый антибиотик; по рецепту.": "Tetrasiklin antibiotiki; reseptlə.",
+"Макролид; по рецепту.": "Makrolid; reseptlə.",
+"Снижает сахар в крови; по назначению врача.": "Qanda şəkəri aşağı salır; həkim təyinatı ilə.",
+"Метформин для контроля уровня сахара.": "Şəkər səviyyəsinə nəzarət üçün metformin.",
+"Гликлазид: стимулирует выработку инсулина.": "Qliklazid: insulin ifrazını stimullaşdırır.",
+"Дапаглифлозин: снижает сахар, поддерживает почки и сердце.": "Dapaqliflozin: şəkəri aşağı salır, böyrəkləri və ürəyi dəstəkləyir.",
+"Эмпаглифлозин для контроля сахара при диабете 2 типа.": "2-ci tip diabetdə şəkərə nəzarət üçün empaqliflozin.",
+"Ситаглиптин для контроля уровня сахара.": "Şəkər səviyyəsinə nəzarət üçün sitaqliptin.",
+"Инсулин аспарт быстрого действия.": "Sürətli təsirli insulin aspart.",
+"Инсулин лизпро быстрого действия.": "Sürətli təsirli insulin lizpro.",
+"Инсулин детемир длительного действия.": "Uzun təsirli insulin detemir.",
+"Инсулин деглудек сверхдлительного действия.": "Çox uzun təsirli insulin deqludek.",
+"Эксенатид; инъекции перед едой.": "Eksenatid; yeməkdən əvvəl inyeksiya.",
+"Этанерцепт: биологический препарат при аутоиммунных болезнях.": "Etanersept: autoimmun xəstəliklər zamanı bioloji preparat.",
+"Адалимумаб: биологический препарат при аутоиммунных болезнях.": "Adalimumab: autoimmun xəstəliklər zamanı bioloji preparat.",
+"Инсулин гларгин длительного действия; хранить в холодильнике.": "Uzun təsirli insulin qlargin; soyuducuda saxlanmalıdır.",
+"Семаглутид в инъекциях раз в неделю; по рецепту.": "Həftədə bir dəfə inyeksiya şəklində semaqlutid; reseptlə.",
+"Дулаглутид в инъекциях раз в неделю; по рецепту.": "Həftədə bir dəfə inyeksiya şəklində dulaqlutid; reseptlə.",
+"Сильный опиоидный анальгетик; отпускается строго по рецепту.": "Güclü opioid analgetik; ciddi şəkildə reseptlə verilir.",
+"Мощный опиоидный анальгетик; строго по рецепту.": "Çox güclü opioid analgetik; ciddi şəkildə reseptlə.",
+"Бензодиазепиновый транквилизатор; строго по рецепту.": "Benzodiazepin trankvilizator; ciddi şəkildə reseptlə.",
+"Антидепрессант; по назначению врача.": "Antidepressant; həkim təyinatı ilə.",
+"Транквилизатор; отпускается строго по рецепту.": "Trankvilizator; ciddi şəkildə reseptlə verilir."
+};
+  const UI = {
+    ru: { orderEmpty: 'Нажмите на лекарство в каталоге, и оно появится здесь', drugsWord: 'препаратов', inStock: 'Препаратов в аптеке: ', rx: 'по рецепту',
+          search: 'Найдите раздел, например «давление»', nav: 'Основное', phone: 'Пример экрана заказа', tabs: 'Каналы',
+          video: 'Рекламный ролик: коробка с аптечным крестом, заказ на телефоне, доставка к дому и название аптеки Скебоб',
+          title: 'Скебоб: макет сайта аптеки' },
+    az: { orderEmpty: 'Kataloqda dərmanın üzərinə klikləyin, o burada görünəcək', drugsWord: 'preparat', inStock: 'Aptekdə olan preparatlar: ', rx: 'reseptlə',
+          search: 'Bölmə tapın, məsələn «təzyiq»', nav: 'Əsas menyu', phone: 'Sifariş ekranı nümunəsi', tabs: 'Kanallar',
+          video: 'Reklam çarxı: aptek xaçı olan qutu, telefonda sifariş, evə çatdırılma və Skebob aptekinin adı',
+          title: 'Skebob: aptek saytının maketi' }
+  };
+  function L(k) { return UI[LANG][k]; }
+  function secName(i) { return LANG === 'az' ? SEC_AZ[i][0] : CATALOG[i].n; }
+  function secSub(i) { return LANG === 'az' ? SEC_AZ[i][1] : CATALOG[i].s; }
+  function drugName(it) { return LANG === 'az' ? it[1] : it[0]; }          // in Azerbaijani the Latin trade name is the name
+  function drugDesc(it) { return LANG === 'az' ? (DESC_AZ[it[2]] || it[2]) : it[2]; }
+  function setLang(lang) {
+    LANG = lang === 'az' ? 'az' : 'ru';
+    document.documentElement.lang = LANG;
+    document.title = L('title');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      if (el.dataset.ru === undefined) el.dataset.ru = el.innerHTML;
+      el.innerHTML = LANG === 'az' ? STATIC_AZ[el.dataset.i18n] : el.dataset.ru;
+    });
+    document.getElementById('q').placeholder = L('search');
+    document.querySelector('nav.links').setAttribute('aria-label', L('nav'));
+    document.querySelector('.phone').setAttribute('aria-label', L('phone'));
+    document.querySelector('.tabs').setAttribute('aria-label', L('tabs'));
+    const v = document.getElementById('promo');
+    const src = LANG === 'az' ? 'skebob-ad-az.mp4' : 'skebob-ad.mp4';
+    if (v.getAttribute('src') !== src) {
+      v.setAttribute('src', src);
+      v.setAttribute('poster', LANG === 'az' ? 'skebob-ad-az-poster.jpg' : 'skebob-ad-poster.jpg');
+      v.load();
+    }
+    v.setAttribute('aria-label', L('video'));
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false'); });
+    onLang.forEach(function (f) { f(); });
+    if (typeof renderOrder === 'function') renderOrder();
+    try { localStorage.setItem('skebob-lang', LANG); } catch (e) {}
+  }
+
+  // Catalog: each section lists every medicine stocked in it. [name, Latin name, short description, prescription?]
+  const CATALOG = [
+    { n: 'Обезболивающие', s: 'Головная боль, температура', items: [
+      ['Парацетамол', 'Paracetamol', 'Жаропонижающее и обезболивающее средство при головной боли и простуде.'],
+      ['Ибупрофен', 'Ibuprofen', 'Снимает боль и воспаление, понижает температуру.'],
+      ['Нурофен', 'Nurofen', 'Препарат на основе ибупрофена при головной боли, зубной боли и болях в мышцах.'],
+      ['Кеторолак', 'Ketorolac', 'Сильное обезболивающее; применяется короткими курсами по назначению врача.', 1],
+      ['Кетанов', 'Ketanov', 'Кеторолак при острой боли; не для длительного приёма.', 1],
+      ['Найз', 'Nise', 'Нимесулид: обезболивание и жаропонижение; назначается врачом с учётом ограничений.', 1],
+      ['Диклофенак', 'Diclofenac', 'Противовоспалительное средство при боли в суставах и спине.'],
+      ['Нимесил', 'Nimesil', 'Нимесулид при боли и воспалении; короткими курсами.', 1],
+      ['Анальгин', 'Analgin', 'Метамизол: обезболивающее и жаропонижающее; в ряде стран отпускается по рецепту.', 1],
+      ['Баралгин', 'Baralgin', 'Комбинированное обезболивающее и спазмолитик; по назначению врача.', 1]
+    ]},
+    { n: 'Сердце и сосуды', s: 'Давление, сердечные препараты', items: [
+      ['Бисопролол', 'Bisoprolol', 'Бета-блокатор: снижает давление и пульс; по назначению врача.', 1],
+      ['Конкор', 'Concor', 'Бисопролол при сердечной недостаточности и аритмии.', 1],
+      ['Валидол', 'Validol', 'Облегчает боль за грудиной; кладётся под язык.'],
+      ['Корвалол', 'Corvalol', 'Успокаивающее средство, поддерживает работу сердца.'],
+      ['Каптоприл', 'Captopril', 'Ингибитор АПФ: снижает давление.', 1],
+      ['Эналаприл', 'Enalapril', 'Ингибитор АПФ при гипертонии и сердечной недостаточности.', 1],
+      ['Амлодипин', 'Amlodipine', 'Блокатор кальциевых каналов: снижает давление.', 1],
+      ['Нитроглицерин', 'Nitroglycerin', 'Расширяет сосуды сердца и снимает приступ стенокардии.'],
+      ['Аспирин Кардио', 'Aspirin Cardio', 'Низкая доза аспирина для защиты сосудов; по назначению врача.'],
+      ['Кардиомагнил', 'Cardiomagnyl', 'Аспирин с магнием для профилактики тромбов.']
+    ]},
+    { n: 'Гастроэнтерология', s: 'Желудок, кишечник', items: [
+      ['Омепразол', 'Omeprazole', 'Уменьшает выработку желудочной кислоты; при изжоге и язве.'],
+      ['Пантопразол', 'Pantoprazole', 'Защищает желудок от кислоты; ингибитор протонной помпы.'],
+      ['Де-Нол', 'De-Nol', 'Защищает слизистую желудка при язве и гастрите.'],
+      ['Мезим', 'Mezim', 'Ферменты: помогают при нарушении пищеварения.'],
+      ['Креон', 'Creon', 'Ферменты поджелудочной железы; по назначению врача.', 1],
+      ['Но-шпа', 'No-Spa', 'Спазмолитик: снимает спазмы желудка и кишечника.'],
+      ['Смекта', 'Smecta', 'Адсорбент при диарее и изжоге.'],
+      ['Мотилиум', 'Motilium', 'Улучшает моторику желудка; при тошноте и отрыжке.'],
+      ['Эспумизан', 'Espumisan', 'Уменьшает вздутие и газообразование.'],
+      ['Гевискон', 'Gaviscon', 'При изжоге: создаёт защитный слой в желудке.']
+    ]},
+    { n: 'Седативные и сон', s: 'Спокойствие, сон', items: [
+      ['Ново-Пассит', 'Novo-Passit', 'Растительный седативный препарат при нервном напряжении.'],
+      ['Персен', 'Persen', 'Растительное успокаивающее средство.'],
+      ['Афобазол', 'Afobazol', 'Снижает тревогу без выраженной сонливости.'],
+      ['Валериана', 'Valerian', 'Растительное успокоительное средство.'],
+      ['Пустырник', 'Motherwort', 'Растительное средство для успокоения.'],
+      ['Мелатонин', 'Melatonin', 'Помогает при нарушении сна и смене часовых поясов.'],
+      ['Донормил', 'Donormyl', 'Снотворное короткого действия; в ряде стран по рецепту.', 1],
+      ['Золпидем', 'Zolpidem', 'Снотворное по назначению врача; возможно привыкание.', 1],
+      ['Диазепам', 'Diazepam', 'Транквилизатор; только по назначению врача.', 1]
+    ]},
+    { n: 'Глаза и уши', s: 'Капли, мази', items: [
+      ['Тобрекс', 'Tobrex', 'Антибиотик в глазных каплях при бактериальных инфекциях глаз.', 1],
+      ['Альбуцид', 'Sulfacetamide', 'Антибактериальные глазные капли при конъюнктивите.'],
+      ['Офтальмоферон', 'Ophthalmoferon', 'Глазные капли с интерфероном при вирусных поражениях глаз.'],
+      ['Визин', 'Visine', 'Снимает покраснение глаз.'],
+      ['Систейн', 'Systane', 'Увлажняющие капли при сухости глаз.'],
+      ['Ксалатан', 'Xalatan', 'Снижает внутриглазное давление при глаукоме; по рецепту.', 1],
+      ['Окомистин', 'Okomistin', 'Антисептические глазные капли.'],
+      ['Софрадекс', 'Sofradex', 'Антибиотик с кортикостероидом при воспалении глаз; по рецепту.', 1],
+      ['Отипакс', 'Otipax', 'Ушные капли, снимают боль в ухе.'],
+      ['Анауран', 'Anauran', 'Ушные капли с антибактериальным и противовоспалительным действием.']
+    ]},
+    { n: 'Кожа', s: 'Кремы, мази', items: [
+      ['Бепантен', 'Bepanthen', 'Восстанавливает кожу при сухости и раздражении.'],
+      ['Пантенол', 'Panthenol', 'Заживляет мелкие повреждения кожи.'],
+      ['Левомеколь', 'Levomekol', 'Мазь с антибиотиком для ран и гнойничков.'],
+      ['Акридерм', 'Akriderm', 'Гормональный крем при воспалении кожи; по назначению врача.', 1],
+      ['Тридерм', 'Triderm', 'Комбинированный крем против грибка и воспаления.'],
+      ['Клотримазол', 'Clotrimazole', 'Противогрибковое средство для кожи.'],
+      ['Ламизил', 'Lamisil', 'Противогрибковое средство при микозах кожи и ногтей.'],
+      ['Ацикловир', 'Acyclovir', 'Мазь при герпесе на коже и губах.'],
+      ['Скинорен', 'Skinoren', 'Азелаиновая кислота для лечения акне.'],
+      ['Элоком', 'Elocom', 'Гормональный противовоспалительный крем; по назначению врача.', 1]
+    ]},
+    { n: 'Дыхание и аллергия', s: 'Ингаляторы, антигистаминные', items: [
+      ['Сальбутамол', 'Salbutamol', 'Бронхолитик: быстро расширяет бронхи при приступе.'],
+      ['Вентолин', 'Ventolin', 'Сальбутамол в ингаляторе при бронхоспазме.'],
+      ['Беродуал', 'Berodual', 'Бронхорасширяющее средство для ингаляций.'],
+      ['Пульмикорт', 'Pulmicort', 'Ингаляционный кортикостероид для контроля астмы.', 1],
+      ['Лоратадин', 'Loratadine', 'Антигистаминное средство, обычно без сильной сонливости.'],
+      ['Цетрин', 'Cetrine', 'Цетиризин при аллергии; может вызывать сонливость.'],
+      ['Зиртек', 'Zyrtec', 'Цетиризин при аллергическом рините и крапивнице.'],
+      ['Эриус', 'Erius', 'Антигистаминное средство при аллергии.'],
+      ['Монтелукаст', 'Montelukast', 'При астме и аллергическом рините; по рецепту.', 1],
+      ['Назонекс', 'Nasonex', 'Назальный спрей с кортикостероидом при аллергическом насморке.', 1]
+    ]},
+    { n: 'Витамины и БАДы', s: 'Поддержка организма', items: [
+      ['Витамин D3', 'Cholecalciferol', 'Поддерживает кости, зубы и иммунитет.'],
+      ['Витамин C', 'Ascorbic Acid', 'Антиоксидант, поддерживает иммунитет.'],
+      ['Магне B6', 'Magne B6', 'Магний с витамином B6; при усталости и судорогах.'],
+      ['Компливит', 'Complivit', 'Поливитамины для общего восполнения.'],
+      ['Центрум', 'Centrum', 'Мультивитамины для взрослых.'],
+      ['Омега-3', 'Omega-3', 'Полезные жиры для сердца и сосудов.'],
+      ['Витамин B12', 'Cyanocobalamin', 'Важен для нервной системы и кроветворения.'],
+      ['Фолиевая кислота', 'Folic Acid', 'Важна при планировании беременности.'],
+      ['Аскорутин', 'Ascorutin', 'Витамин C и рутин; укрепляет стенки сосудов.'],
+      ['Витрум', 'Vitrum', 'Поливитаминный комплекс.']
+    ]},
+    { n: 'Гигиена', s: 'Антисептики, уход', items: [
+      ['Хлоргексидин', 'Chlorhexidine', 'Антисептик для кожи и полости рта.'],
+      ['Мирамистин', 'Miramistin', 'Широкий антисептик для ран и слизистых.'],
+      ['Перекись водорода', 'Hydrogen Peroxide', 'Антисептик для мелких ран; не для длительного применения.'],
+      ['Бетадин', 'Betadine', 'Антисептик на основе йода для обработки кожи.'],
+      ['Аква Марис', 'Aqua Maris', 'Солевой спрей для промывания носа.'],
+      ['Хьюмер', 'Humer', 'Солевой спрей для увлажнения носа.'],
+      ['Листерин', 'Listerine', 'Ополаскиватель для полости рта.'],
+      ['Пародонтоцид', 'Parodontocid', 'Средство для ухода за дёснами.'],
+      ['Тантум Верде', 'Tantum Verde', 'При боли в горле и воспалении полости рта.'],
+      ['Гексорал', 'Hexoral', 'Антисептик для горла и полости рта.']
+    ]},
+    { n: 'Детские', s: 'Средства для детей', items: [
+      ['Панадол Бэби', 'Panadol Baby', 'Парацетамол в форме суспензии для детей; дозировка по весу.'],
+      ['Нурофен для детей', 'Nurofen for Children', 'Ибупрофен для детей; дозировка по возрасту.'],
+      ['Эспумизан Бэби', 'Espumisan Baby', 'Снижает вздутие и коликовые боли у младенцев.'],
+      ['Боботик', 'Bobotik', 'Средство от коликов и вздутия у малышей.'],
+      ['Аквадетрим', 'Aquadetrim', 'Витамин D3 в капельной форме для детей.'],
+      ['Регидрон', 'Regidron', 'Восстанавливает водно-солевой баланс при обезвоживании.'],
+      ['Смекта', 'Smecta', 'Адсорбент при диарее у детей.'],
+      ['Називин Сенситив', 'Nazivin Sensitive', 'Мягкий спрей для носа у детей.'],
+      ['Линекс Бэби', 'Linex Baby', 'Пробиотик для восстановления кишечной микрофлоры.'],
+      ['Фенистил', 'Fenistil', 'Антигистаминное в каплях при аллергии у детей.']
+    ]},
+    { n: 'Противовирусные', s: 'При вирусах', items: [
+      ['Ацикловир', 'Acyclovir', 'Против вирусов герпеса.'],
+      ['Валацикловир', 'Valacyclovir', 'Против герпеса; курсами по назначению врача.', 1],
+      ['Осельтамивир', 'Oseltamivir', 'Против гриппа; по рецепту.', 1],
+      ['Занамивир', 'Zanamivir', 'Ингаляционный препарат против гриппа; по рецепту.', 1],
+      ['Ремантадин', 'Rimantadine', 'Против вируса гриппа А; по назначению врача.', 1],
+      ['Арбидол', 'Arbidol', 'Применяется при гриппе и ОРВИ.'],
+      ['Изопринозин', 'Isoprinosine', 'Иммуномодулятор с противовирусным действием.'],
+      ['Плаквенил', 'Plaquenil', 'Гидроксихлорохин: применяется при малярии и аутоиммунных болезнях; по рецепту.', 1],
+      ['Энтекавир', 'Entecavir', 'Против хронического гепатита B; по рецепту.', 1],
+      ['Софосбувир', 'Sofosbuvir', 'Против гепатита C; по рецепту.', 1]
+    ]},
+    { n: 'Антибиотики (по рецепту)', s: 'Только по рецепту', items: [
+      ['Амоксициллин', 'Amoxicillin', 'Пенициллиновый антибиотик широкого действия; по рецепту.', 1],
+      ['Аугментин', 'Augmentin', 'Амоксициллин с клавулановой кислотой; по рецепту.', 1],
+      ['Азитромицин', 'Azithromycin', 'Макролид с коротким курсом; по рецепту.', 1],
+      ['Сумамед', 'Sumamed', 'Азитромицин; по рецепту.', 1],
+      ['Цефтриаксон', 'Ceftriaxone', 'Цефалоспорин для инъекций; по назначению врача.', 1],
+      ['Цефиксим', 'Cefixime', 'Цефалоспорин для приёма внутрь; по рецепту.', 1],
+      ['Ципрофлоксацин', 'Ciprofloxacin', 'Фторхинолон; по рецепту, есть ограничения.', 1],
+      ['Левофлоксацин', 'Levofloxacin', 'Фторхинолон широкого действия; по рецепту.', 1],
+      ['Доксициклин', 'Doxycycline', 'Тетрациклиновый антибиотик; по рецепту.', 1],
+      ['Кларитромицин', 'Clarithromycin', 'Макролид; по рецепту.', 1]
+    ]},
+    { n: 'Препараты против диабета', s: 'По рецепту и без', items: [
+      ['Метформин', 'Metformin', 'Снижает сахар в крови; по назначению врача.', 1],
+      ['Сиофор', 'Siofor', 'Метформин для контроля уровня сахара.', 1],
+      ['Глюкофаж', 'Glucophage', 'Метформин для контроля уровня сахара.', 1],
+      ['Диабетон', 'Diabeton', 'Гликлазид: стимулирует выработку инсулина.', 1],
+      ['Форсига', 'Forxiga', 'Дапаглифлозин: снижает сахар, поддерживает почки и сердце.', 1],
+      ['Джардинс', 'Jardiance', 'Эмпаглифлозин для контроля сахара при диабете 2 типа.', 1],
+      ['Янувия', 'Januvia', 'Ситаглиптин для контроля уровня сахара.', 1]
+    ]},
+    { n: 'Холодильник 2–8 °C', s: 'Инсулины и инъекционные препараты', items: [
+      ['Новорапид', 'NovoRapid', 'Инсулин аспарт быстрого действия.', 1],
+      ['Хумалог', 'Humalog', 'Инсулин лизпро быстрого действия.', 1],
+      ['Левемир', 'Levemir', 'Инсулин детемир длительного действия.', 1],
+      ['Тресиба', 'Tresiba', 'Инсулин деглудек сверхдлительного действия.', 1],
+      ['Байетта', 'Byetta', 'Эксенатид; инъекции перед едой.', 1],
+      ['Энбрел', 'Enbrel', 'Этанерцепт: биологический препарат при аутоиммунных болезнях.', 1],
+      ['Хумира', 'Humira', 'Адалимумаб: биологический препарат при аутоиммунных болезнях.', 1],
+      ['Лантус', 'Lantus', 'Инсулин гларгин длительного действия; хранить в холодильнике.', 1],
+      ['Оземпик', 'Ozempic', 'Семаглутид в инъекциях раз в неделю; по рецепту.', 1],
+      ['Трулисити', 'Trulicity', 'Дулаглутид в инъекциях раз в неделю; по рецепту.', 1]
+    ]},
+    { n: 'Рецептурные лекарства', s: 'Строго по рецепту, за замком', items: [
+      ['Морфин', 'Morphine', 'Сильный опиоидный анальгетик; отпускается строго по рецепту.', 1],
+      ['Фентанил', 'Fentanyl', 'Мощный опиоидный анальгетик; строго по рецепту.', 1],
+      ['Алпразолам', 'Alprazolam', 'Бензодиазепиновый транквилизатор; строго по рецепту.', 1],
+      ['Флуоксетин', 'Fluoxetine', 'Антидепрессант; по назначению врача.', 1],
+      ['Феназепам', 'Phenazepam', 'Транквилизатор; отпускается строго по рецепту.', 1]
+    ]}
+  ];
+
+  // Price per medicine: a spread from 10 to 500 AZN. It is fixed per name, so it stays the same on reload.
+  function price(name) {
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return 10 + (h % 491);
+  }
+
+  // The example order on the phone
+  const order = [];
+  function renderOrder() {
+    const items = document.getElementById('order-items');
+    if (!order.length) {
+      items.innerHTML = '<div class="row"><span>' + L('orderEmpty') + '</span></div>';
+    } else {
+      items.innerHTML = order.map(function (o) {
+        return '<div class="row"><span>' + drugName(CATALOG[o.c].items[o.k]) + '</span><span>' + o.price + ' AZN</span></div>';
+      }).join('');
+    }
+    document.getElementById('order-total').textContent = order.reduce(function (t, o) { return t + o.price; }, 0) + ' AZN';
+    document.getElementById('order-rx').hidden = !order.some(function (o) { return o.rx; });
+  }
+  document.getElementById('order-clear').addEventListener('click', function () {
+    order.length = 0;
+    renderOrder();
+  });
+  renderOrder();
+
+  (function () {
+    const cats = document.getElementById('cats');
+    const empty = document.getElementById('empty');
+    const panel = document.getElementById('list-panel');
+    const title = document.getElementById('list-title');
+    const count = document.getElementById('list-count');
+    const drugs = document.getElementById('drugs');
+    const close = document.getElementById('list-close');
+    const search = document.getElementById('q');
+    let openIdx = -1;
+
+
+    // One simple line icon and one colour per section (same order as CATALOG)
+    const IC = {
+      pill: '<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M7 7l7 7"/>',
+      heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 11h2.5l1.5-2.5 2 5 1.5-2.5h1.5"/>',
+      stomach: '<path d="M9 3v4c0 2-3 2.5-3 6.5A6.5 6.5 0 0 0 12.5 20c4 0 6.5-2.5 6.5-6s-3-4.5-5-3.5-2.5 2-4 1"/>',
+      moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+      eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+      drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+      lungs: '<path d="M12 4v8"/><path d="M12 10c-1.5 0-2-1.5-4-2.5S4 9 4 13v4.5A1.5 1.5 0 0 0 6 19c2.5-.5 4-1.5 4-4v-3"/><path d="M12 10c1.5 0 2-1.5 4-2.5S20 9 20 13v4.5A1.5 1.5 0 0 1 18 19c-2.5-.5-4-1.5-4-4v-3"/>',
+      leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l8-8"/>',
+      bottle: '<path d="M9 8h6v12a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M11 8V5h2v3"/><path d="M11 5h5"/><path d="M9 13h6"/>',
+      bear: '<circle cx="12" cy="13" r="6.5"/><circle cx="6.5" cy="6.5" r="2"/><circle cx="17.5" cy="6.5" r="2"/><path d="M10 15.5c1.2 1 2.8 1 4 0"/><path d="M10 12h.01M14 12h.01"/>',
+      virus: '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M5.6 18.4l2.9-2.9M15.5 8.5l2.9-2.9"/>',
+      shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 9v6M9 12h6"/>',
+      meter: '<rect x="6" y="3" width="12" height="18" rx="3"/><rect x="9" y="6" width="6" height="5" rx="1"/><path d="M12 15.5v2"/>',
+      snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 2 2-2M10 19.5l2-2 2 2"/>',
+      lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>'
+    };
+    const CAT_LOOK = [
+      ['pill', '#2a7f7a'], ['heart', '#d1495b'], ['stomach', '#c97a1e'], ['moon', '#6a5acd'], ['eye', '#2f7fbf'],
+      ['drop', '#c0607d'], ['lungs', '#3a8fb0'], ['leaf', '#4f9a3a'], ['bottle', '#2a9d8f'], ['bear', '#d08a2e'],
+      ['virus', '#8a5ab8'], ['shield', '#b5543c'], ['meter', '#2f6fa8'], ['snow', '#2f8fc9'], ['lock', '#9b2c2c']
+    ];
+    function hexA(h, a) { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+
+    // Build one tile per section (again whenever the language changes)
+    function renderCats() {
+    cats.innerHTML = '';
+    CATALOG.forEach(function (c, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat';
+      b.dataset.i = i;
+      b.dataset.k = (c.n + ' ' + c.s + ' ' + SEC_AZ[i][0] + ' ' + SEC_AZ[i][1]).toLowerCase();
+      b.setAttribute('aria-pressed', i === openIdx ? 'true' : 'false');
+      const look = CAT_LOOK[i % CAT_LOOK.length];
+      b.style.setProperty('--c', look[1]);
+      b.style.setProperty('--cb', hexA(look[1], 0.13));
+      b.innerHTML = '<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[look[0]] + '</svg></span>' +
+        secName(i) + '<small>' + secSub(i) + '</small><span class="count">' + c.items.length + ' ' + L('drugsWord') + '</span>';
+      cats.appendChild(b);
+    });
+    }
+    renderCats();
+
+    function showList(i, quiet) {
+      openIdx = i;
+      const c = CATALOG[i];
+      title.textContent = secName(i);
+      count.textContent = L('inStock') + c.items.length;
+      drugs.innerHTML = c.items.map(function (it, k) {
+        const tag = (it[3] && c.n === 'Рецептурные лекарства') ? '<span class="rx-tag">' + L('rx') + '</span>' : '';
+        const latin = LANG === 'az' ? '' : '<i>' + it[1] + '</i>';
+        return '<li class="pick" tabindex="0" role="button" data-c="' + i + '" data-k="' + k + '"><b>' + drugName(it) + tag + '<em class="price">' + price(it[0]) + ' AZN</em></b>' + latin + '<span>' + drugDesc(it) + '</span></li>';
+      }).join('');
+      panel.hidden = false;
+      Array.from(cats.children).forEach(function (t, j) { t.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      if (!quiet) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // redraw the catalog in the new language, keeping the open section open
+    onLang.push(function () {
+      renderCats();
+      if (openIdx >= 0) showList(openIdx, true);
+      search.dispatchEvent(new Event('input'));
+    });
+    function hideList() {
+      openIdx = -1;
+      panel.hidden = true;
+      Array.from(cats.children).forEach(function (t) { t.setAttribute('aria-pressed', 'false'); });
+    }
+
+    cats.addEventListener('click', function (e) {
+      const t = e.target.closest('.cat');
+      if (!t) return;
+      const i = +t.dataset.i;
+      if (i === openIdx) hideList(); else showList(i);
+    });
+    close.addEventListener('click', hideList);
+
+    // Clicking a medicine puts it into the example order on the phone
+    function pickFrom(li) {
+      const it = CATALOG[+li.dataset.c].items[+li.dataset.k];
+      order.push({ c: +li.dataset.c, k: +li.dataset.k, price: price(it[0]), rx: !!it[3] });
+      renderOrder();
+    }
+    drugs.addEventListener('click', function (e) {
+      const li = e.target.closest('li.pick');
+      if (li) pickFrom(li);
+    });
+    drugs.addEventListener('keydown', function (e) {
+      const li = e.target.closest && e.target.closest('li.pick');
+      if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickFrom(li); }
+    });
+
+    // Search filters the tiles by name and keywords
+    search.addEventListener('input', function () {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      Array.from(cats.children).forEach(function (t) {
+        const hit = !q || t.dataset.k.indexOf(q) !== -1 || CATALOG[+t.dataset.i].items.some(function (it) { return it[0].toLowerCase().indexOf(q) !== -1 || it[1].toLowerCase().indexOf(q) !== -1; });
+        t.classList.toggle('hidden', !hit);
+        if (hit) shown++;
+      });
+      empty.hidden = shown !== 0;
+    });
+  })();
+
+  // Channel tabs: each tab fills the panel with its own description.
+  (function () {
+    const channels = [
+      { t: 'Поиск в интернете', x: 'Страницы препаратов с названием и описанием отвечают на вопросы людей, которые ищут лекарство. Так приходят люди с конкретной задачей.',
+        dl: [['Что делаем', 'Страница на каждый препарат: название, латиница, описание, способ отпуска.'], ['Цель', '300 переходов в месяц'], ['Стоимость', '400 AZN на тексты страниц']] },
+      { t: 'Карты', x: 'Карточка аптеки в картах с адресом, часами работы и ссылкой на сайт. Люди рядом с вами находят аптеку по запросу «аптека рядом».',
+        dl: [['Что делаем', 'Заполнить карточку, добавить фото витрины, попросить первые отзывы у реальных клиентов.'], ['Цель', '150 звонков и маршрутов в месяц'], ['Стоимость', '0 AZN, если карточку ведём сами']] },
+      { t: 'Соцсети', x: 'Короткие посты о том, как работает заказ: что проверяет фармацевт, как загрузить рецепт. Без обещаний лечения.',
+        dl: [['Что делаем', 'Два поста в неделю, реклама по интересам в радиусе доставки.'], ['Цель', '80 заявок с рекламы в месяц'], ['Стоимость', '500 AZN на рекламу в месяц']] },
+      { t: 'Друзья', x: 'Скидка на следующий заказ тому, кто порекомендовал аптеку, и такая же тому, кого пригласили. Работает, если клиент уже доволен.',
+        dl: [['Что делаем', 'Реферальный промокод в личном кабинете после первого заказа.'], ['Цель', '20% заказов по рекомендациям'], ['Стоимость', 'скидка 5 AZN обоим']] },
+      { t: 'Офлайн', x: 'QR-код на витрине обычной аптеки или в пункте выдачи. Человек сканирует, видит каталог и оформляет заказ домой.',
+        dl: [['Что делаем', 'Печатный QR с коротким адресом, листовка у кассы, отдельный промокод для офлайна.'], ['Цель', '100 переходов по QR в месяц'], ['Стоимость', '150 AZN на печать и макет']] }
+    ];
+    const channelsAz = [
+      { t: 'İnternetdə axtarış', x: 'Adı və təsviri olan preparat səhifələri dərman axtaran insanların suallarına cavab verir. Belə müştərilər konkret ehtiyacla gəlir.',
+        dl: [['Nə edirik', 'Hər preparat üçün səhifə: ad, latın adı, təsvir, buraxılma qaydası.'], ['Məqsəd', 'ayda 300 keçid'], ['Xərc', 'səhifə mətnlərinə 400 AZN']] },
+      { t: 'Xəritələr', x: 'Xəritələrdə ünvanı, iş saatları və sayta keçidi olan aptek kartı. Yaxınlıqdakı insanlar «yaxındakı aptek» sorğusu ilə apteki tapır.',
+        dl: [['Nə edirik', 'Kartı doldurmaq, vitrinin fotosunu əlavə etmək, real müştərilərdən ilk rəyləri xahiş etmək.'], ['Məqsəd', 'ayda 150 zəng və marşrut'], ['Xərc', '0 AZN, kartı özümüz idarə etsək']] },
+      { t: 'Sosial şəbəkələr', x: 'Sifarişin necə işlədiyi barədə qısa postlar: əczaçı nəyi yoxlayır, resepti necə yükləmək olar. Müalicə vədləri olmadan.',
+        dl: [['Nə edirik', 'Həftədə iki post, çatdırılma radiusunda maraqlara görə reklam.'], ['Məqsəd', 'reklamdan ayda 80 müraciət'], ['Xərc', 'ayda reklama 500 AZN']] },
+      { t: 'Dostlar', x: 'Apteki tövsiyə edənə növbəti sifarişə endirim, dəvət olunana da eyni endirim. Müştəri artıq razıdırsa işləyir.',
+        dl: [['Nə edirik', 'İlk sifarişdən sonra şəxsi kabinetdə referal promokod.'], ['Məqsəd', 'sifarişlərin 20%-i tövsiyə ilə'], ['Xərc', 'hər ikisinə 5 AZN endirim']] },
+      { t: 'Oflayn', x: 'Adi aptekin vitrinində və ya təhvil məntəqəsində QR-kod. İnsan onu skan edir, kataloqu görür və evə sifariş verir.',
+        dl: [['Nə edirik', 'Qısa ünvanlı çap QR-kodu, kassa yanında vərəqə, oflayn üçün ayrıca promokod.'], ['Məqsəd', 'ayda QR ilə 100 keçid'], ['Xərc', 'çap və maket üçün 150 AZN']] }
+    ];
+    let current = 0;
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const title = document.getElementById('ch-title');
+    const text = document.getElementById('ch-text');
+    const dl = document.getElementById('ch-dl');
+    function show(i) {
+      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+      current = i;
+      const c = (LANG === 'az' ? channelsAz : channels)[i];
+      title.textContent = c.t;
+      text.textContent = c.x;
+      dl.innerHTML = c.dl.map(function (r) {
+        return '<dt>' + r[0] + '</dt><dd>' + (r[1].charAt(0) === '[' ? '<span class="ph">' + r[1] + '</span>' : r[1]) + '</dd>';
+      }).join('');
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+    onLang.push(function () { show(current); });
+  })();
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.lang); });
+  });
+  (function () {
+    let saved = null;
+    try { saved = localStorage.getItem('skebob-lang'); } catch (e) {}
+    if (saved === 'az') setLang('az');
+  })();
+</script>
+</body>
+</html>
